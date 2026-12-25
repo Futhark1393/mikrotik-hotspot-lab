@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local lab captures, credentials, and generated output
+.env
+.env.*
+captures/
+*.pcap
+*.pcapng
+*.har
+snapshots/
+.DS_Store
+.venv-*/
+
+# Tool output: guest data, stamps, certificates
+out/
+reports/
+certs/
+*.jsonl
+*.tsq
+*.tsr
