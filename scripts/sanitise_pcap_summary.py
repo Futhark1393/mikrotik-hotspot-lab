@@ -26,6 +26,7 @@ LINE = re.compile(
 
 
 def parse_args() -> argparse.Namespace:
+    """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pcap", type=Path, help="Local raw PCAP; it is never modified.")
     parser.add_argument("--client-ip", required=True, help="Lab client IP; omitted from output.")
@@ -36,6 +37,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def endpoint_for(source: str, destination: str, options: argparse.Namespace) -> str | None:
+    """Name the direction of a packet, or None if it is not one of our two flows."""
     endpoints = {options.router_host: "routeros", options.api_host: "portal_api"}
     if source == options.client_ip and destination in endpoints:
         return f"client_to_{endpoints[destination]}"
@@ -45,6 +47,11 @@ def endpoint_for(source: str, destination: str, options: argparse.Namespace) -> 
 
 
 def main() -> int:
+    """Let tcpdump read the capture, then count packets and bytes per direction.
+
+    Exit codes: 0 report written, 1 tcpdump could not read the file, 2 file or
+    tcpdump missing.
+    """
     options = parse_args()
     if not options.pcap.is_file():
         print("PCAP file was not found.", file=sys.stderr)

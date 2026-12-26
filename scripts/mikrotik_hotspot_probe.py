@@ -56,6 +56,7 @@ ACTIVE_FIELDS = (
 
 
 def parse_args() -> argparse.Namespace:
+    """Read the command-line options. The password is not one of them."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", required=True, help="RouterOS management IP or DNS name")
     parser.add_argument("--username", required=True, help="Read-only RouterOS API user")
@@ -87,6 +88,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def select_fields(records: list[dict[str, Any]], fields: tuple[str, ...]) -> list[dict[str, str]]:
+    """Keep only the listed fields that the router actually returned, as text."""
     return [
         {field: str(record[field]) for field in fields if record.get(field) is not None}
         for record in records
@@ -94,6 +96,11 @@ def select_fields(records: list[dict[str, Any]], fields: tuple[str, ...]) -> lis
 
 
 def main() -> int:
+    """Read router load and the client's host/active entries, then print JSON.
+
+    Only `get` calls are made. The output holds the client's IP and MAC: keep it
+    local. Exit codes: 0 ok, 1 the API call failed, 2 bad option or no password.
+    """
     args = parse_args()
     if args.samples < 1 or args.interval < 0:
         print("--samples must be at least 1 and --interval cannot be negative.", file=sys.stderr)

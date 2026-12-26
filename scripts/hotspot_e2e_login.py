@@ -32,12 +32,18 @@ SENSITIVE_FIELDS = {"mac", "ip", "linklogin", "linkorig", "linkstatus", "chapid"
 
 
 class NoRedirect(HTTPRedirectHandler):
+    """Block automatic redirects so the router's own answer stays visible."""
+
     def redirect_request(self, request, fp, code, message, headers, new_url):  # type: ignore[override]
+        """Return None, which tells urllib not to follow the redirect."""
         return None
 
 
 class HandoffParser(HTMLParser):
+    """Collect the action, method and hidden fields of the form named `redirect`."""
+
     def __init__(self) -> None:
+        """Start with no form found."""
         super().__init__()
         self.action = ""
         self.method = ""
@@ -45,6 +51,7 @@ class HandoffParser(HTMLParser):
         self.in_redirect_form = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Remember the first `redirect` form and every named input inside it."""
         values = {key: value or "" for key, value in attrs}
         if tag == "form" and values.get("name") == "redirect" and not self.action:
             self.action = values.get("action", "")
@@ -54,11 +61,13 @@ class HandoffParser(HTMLParser):
             self.fields[values["name"]] = values.get("value", "")
 
     def handle_endtag(self, tag: str) -> None:
+        """Stop collecting inputs when the form closes."""
         if tag == "form" and self.in_redirect_form:
             self.in_redirect_form = False
 
 
 def args() -> argparse.Namespace:
+    """Read the command-line options. The password is not one of them."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-base", required=True, help="portal API base, e.g. http://<host>/api/v1")
     parser.add_argument("--login-path", default="/hotspot/login/", help="Login endpoint under the API base.")
@@ -75,6 +84,10 @@ def args() -> argparse.Namespace:
 
 
 def http(url: str, timeout: float, data: bytes | None = None, content_type: str | None = None) -> tuple[int, dict[str, str], bytes]:
+    """Send one request and return (status, headers, body), also for HTTP errors.
+
+    POST when `data` is given, otherwise GET.
+    """
     headers = {"User-Agent": USER_AGENT}
     if content_type:
         headers["Content-Type"] = content_type
@@ -87,6 +100,10 @@ def http(url: str, timeout: float, data: bytes | None = None, content_type: str 
 
 
 def load_handoff(router_login: str, destination: str, timeout: float) -> HandoffParser:
+    """Fetch the router login page and return its parsed handoff form.
+
+    Stops with RuntimeError if a field needed for the CHAP login is missing.
+    """
     separator = "&" if "?" in router_login else "?"
     status, _, body = http(f"{router_login}{separator}dst={quote(destination, safe='')}", timeout)
     if status != 200:
@@ -100,6 +117,7 @@ def load_handoff(router_login: str, destination: str, timeout: float) -> Handoff
 
 
 def branch_code(action: str, portal_path: str) -> str:
+    """Take the site code out of the form address: /guest-login/<SITE_CODE>."""
     found = re.search(re.escape(portal_path) + r"([^/?#]+)", urlsplit(action).path)
     if not found:
         raise RuntimeError("branch code is missing from the handoff action.")
@@ -127,10 +145,22 @@ def router_bytes(value: str) -> bytes:
 
 
 def chap_hash(chap_id: str, password: str, challenge: str) -> str:
+    """CHAP response: MD5 over id + password + challenge, joined as raw bytes."""
     return hashlib.md5(router_bytes(chap_id) + router_bytes(password) + router_bytes(challenge)).hexdigest()
 
 
 def run() -> int:
+    """Run the test in order and write a report without secrets.
+
+    1. Read the handoff form from the router.
+    2. Only with --execute: log in at the portal API with the test account.
+    3. Compute the CHAP response and send it to the router.
+    4. Request a normal HTTP page; it should no longer redirect to /login.
+
+    The report records what happened in steps 3 and 4; it does not judge them, so
+    read `still_redirects_to_login`. Exit codes: 0 report written, 1 a step
+    failed, 2 bad option.
+    """
     options = args()
     if options.timeout <= 0 or not options.api_base.startswith(("http://", "https://")):
         print("Use a positive timeout and an explicit http:// or https:// API base.", file=sys.stderr)

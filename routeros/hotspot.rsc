@@ -12,7 +12,9 @@
 /ip hotspot walled-garden ip add action=accept dst-address=<PORTAL_IP> protocol=tcp dst-port=3000 comment="lab: portal 3000"
 
 # rate-limit is rx/tx from the router's side = guest upload/download.
+# Order of the values: sustained rate, burst rate, burst threshold, burst time.
 # This is the 15/15 Mbps example: sustained 5M, burst 15M, threshold 3750k, time 16 s.
+# Sustained is a third of the profile speed to protect the small CPU. See docs/04.
 /ip hotspot user profile add name=<PROFILE_NAME> rate-limit="5M/5M 15M/15M 3750k/3750k 16/16"
 
 # Disconnect a guest: remove the session AND the cookie.

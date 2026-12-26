@@ -29,10 +29,12 @@ class NoRedirect(HTTPRedirectHandler):
     """Return the portal's first redirect instead of automatically following it."""
 
     def redirect_request(self, request, fp, code, message, headers, new_url):  # type: ignore[override]
+        """Return None, which tells urllib not to follow the redirect."""
         return None
 
 
 def parse_args() -> argparse.Namespace:
+    """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--url",
@@ -49,6 +51,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def selected_headers(headers: Any) -> dict[str, str]:
+    """Keep only the headers listed in RESPONSE_HEADERS; the rest is noise here."""
     return {
         name: value
         for name in RESPONSE_HEADERS
@@ -57,6 +60,7 @@ def selected_headers(headers: Any) -> dict[str, str]:
 
 
 def response_payload(response: Any, elapsed_ms: int) -> dict[str, Any]:
+    """Build the JSON report for one HTTP answer (a redirect counts as an answer)."""
     return {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "request": {
@@ -75,6 +79,11 @@ def response_payload(response: Any, elapsed_ms: int) -> dict[str, Any]:
 
 
 def main() -> int:
+    """Send one GET, print the report and optionally save it.
+
+    Exit codes: 0 report written (also when the network failed; see `error` in
+    the report), 2 bad option.
+    """
     args = parse_args()
     if args.timeout <= 0:
         print("--timeout must be greater than zero.", file=sys.stderr)

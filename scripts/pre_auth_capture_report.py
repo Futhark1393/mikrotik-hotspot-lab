@@ -36,12 +36,18 @@ EXPECTED_CONTEXT_FIELDS = {
 
 
 class NoRedirect(HTTPRedirectHandler):
+    """Block automatic redirects so the router's own answer stays visible."""
+
     def redirect_request(self, request, fp, code, message, headers, new_url):  # type: ignore[override]
+        """Return None, which tells urllib not to follow the redirect."""
         return None
 
 
 class RedirectFormParser(HTMLParser):
+    """Collect the form's action, method and field names. Values are never stored."""
+
     def __init__(self) -> None:
+        """Start with no form found."""
         super().__init__()
         self.action = ""
         self.method = ""
@@ -49,6 +55,7 @@ class RedirectFormParser(HTMLParser):
         self._inside_redirect_form = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        """Remember the first `redirect` form and the name of every input inside it."""
         attributes = {key: value or "" for key, value in attrs}
         if tag == "form" and attributes.get("name") == "redirect" and not self.action:
             self.action = attributes.get("action", "")
@@ -58,11 +65,13 @@ class RedirectFormParser(HTMLParser):
             self.fields.add(attributes["name"])
 
     def handle_endtag(self, tag: str) -> None:
+        """Stop collecting inputs when the form closes."""
         if tag == "form" and self._inside_redirect_form:
             self._inside_redirect_form = False
 
 
 def parse_args() -> argparse.Namespace:
+    """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", default=DEFAULT_DESTINATION)
     parser.add_argument("--router-login", default=DEFAULT_ROUTER_LOGIN)
@@ -77,6 +86,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def fetch_http_redirect(destination: str, timeout: float) -> dict[str, object]:
+    """Check whether a normal HTTP request is redirected to the router's /login.
+
+    Only yes/no answers are returned, not the redirect address: it holds the
+    client's details.
+    """
     request = Request(destination, headers={"User-Agent": USER_AGENT})
     started = time.monotonic()
     try:
@@ -99,6 +113,7 @@ def fetch_http_redirect(destination: str, timeout: float) -> dict[str, object]:
 
 
 def inspect_router_login(router_login: str, destination: str, timeout: float) -> dict[str, object]:
+    """Check that the login page contains a handoff form with the expected fields."""
     separator = "&" if "?" in router_login else "?"
     request_url = f"{router_login}{separator}dst={quote(destination, safe='')}"
     request = Request(request_url, headers={"User-Agent": USER_AGENT})
@@ -127,6 +142,10 @@ def inspect_router_login(router_login: str, destination: str, timeout: float) ->
 
 
 def main() -> int:
+    """Run both checks and write the report.
+
+    Exit codes: 0 report written (read it for the result), 2 bad option.
+    """
     args = parse_args()
     if args.timeout <= 0:
         print("--timeout must be greater than zero.", file=sys.stderr)

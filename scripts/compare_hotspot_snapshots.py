@@ -37,6 +37,7 @@ EXPECTED_STATES = {
 
 
 def parse_args() -> argparse.Namespace:
+    """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=Path, required=True, help="First local probe JSON file")
     parser.add_argument("--after", type=Path, required=True, help="Second local probe JSON file")
@@ -55,6 +56,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_snapshot(path: Path) -> dict[str, Any]:
+    """Read one probe file and check that it has the two lists we compare.
+
+    Windows PowerShell writes UTF-16 with a byte-order mark, so the encoding is
+    chosen from the first bytes. Every problem is raised as ValueError.
+    """
     try:
         raw = path.read_bytes()
     except FileNotFoundError as error:
@@ -77,15 +83,24 @@ def load_snapshot(path: Path) -> dict[str, Any]:
 
 
 def state(snapshot: dict[str, Any]) -> tuple[bool, bool]:
+    """Return (in host table, in active table) for the client.
+
+    A device that only joined the Wi-Fi is in `host`; a logged-in guest is in both.
+    """
     return bool(snapshot["hotspot_host"]), bool(snapshot["hotspot_active"])
 
 
 def summarize(snapshot: dict[str, Any]) -> dict[str, bool]:
+    """The same state as named booleans, for the report."""
     host_present, active_present = state(snapshot)
     return {"host_present": host_present, "active_present": active_present}
 
 
 def main() -> int:
+    """Compare both snapshots with the expected transition.
+
+    Exit codes: 0 as expected, 1 not as expected, 2 unreadable snapshot.
+    """
     options = parse_args()
     try:
         before = load_snapshot(options.before)
