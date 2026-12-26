@@ -10,7 +10,7 @@ This repository holds the notes, example router snippets and test tools from the
 
 I worked on this lab during an internship, and this repository is where I share what I learned. Much of it was new to me, so the notes also show what I got wrong and how I found out.
 
-- **Anonymous on purpose.** The company, its product, its customers and its sites are not named. Addresses, network names and accounts are replaced by examples or placeholders.
+- **Anonymous on purpose.** The company, its product, its customers and its sites are not named. Public addresses, network names and accounts are replaced by placeholders. The private addresses in the commands belong to the lab's internal network and cannot be reached from the internet.
 - **Not an official publication.** It does not speak for the company, and it is not a description of its live systems.
 - **Not everything is here.** The NAT log collector and the time-stamp client are described in [docs/06](docs/06-ipfix-nat-logging.md) and [docs/07](docs/07-time-stamps.md), but their code is not included: it overlaps with work done for the company.
 - **Only what was done.** Where something was not tested, or the reason for a choice was not written down, the text says so.
@@ -29,14 +29,14 @@ flowchart TB
     NAT --- WAN["ether1: WAN, DHCP client"]
     subgraph R["hAP lite, RouterOS 7.20.6"]
         WAN
-        MB["Management bridge 192.168.88.0/24<br/>ether2-4, wlan1"]
-        GB["Guest bridge 10.42.0.0/24<br/>router 10.42.0.1, virtual AP, HotSpot"]
-        WG["WireGuard 10.66.0.2"]
+        MB["Management bridge 192.168.x.x<br/>ether2-4, wlan1"]
+        GB["Guest bridge 10.42.x.x<br/>virtual AP, HotSpot"]
+        WG["WireGuard 10.66.x.x"]
     end
     MB --- PC["Management PC"]
     MB --- P["External portal (HTTP 80, 3000)"]
     GB --- G["Guest devices"]
-    WG -. "tunnel: API 8728, IPFIX 4739" .- S["Server 10.66.0.1"]
+    WG -. "tunnel: API 8728, IPFIX 4739" .- S["Server 10.66.x.x"]
 ```
 
 The position of the portal host follows from the firewall rule order: it has to be allowed before guests are blocked from the management network. See [docs/02](docs/02-dhcp-nat-firewall.md).

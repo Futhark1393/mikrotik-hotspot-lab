@@ -9,8 +9,8 @@ One hAP lite with a WAN port, a management network and a separate guest network.
 | Device | MikroTik hAP lite: single core, 32 MB RAM, 10/100 ports, 2.4 GHz radio |
 | RouterOS | 7.20.6 |
 | WAN | `ether1`, DHCP client, behind another NAT |
-| Management bridge | `192.168.88.0/24`: `ether2`-`ether4` and `wlan1` (management SSID) |
-| Guest bridge | `10.42.0.0/24`, router at `10.42.0.1`, virtual AP on the same radio |
+| Management bridge | `192.168.x.x`: `ether2`-`ether4` and `wlan1` (management SSID) |
+| Guest bridge | `10.42.x.x`, virtual AP on the same radio |
 
 ## Where
 

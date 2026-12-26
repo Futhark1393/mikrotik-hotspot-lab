@@ -8,7 +8,7 @@ Küçük bir MikroTik yönlendirici üzerinde misafir Wi-Fi laboratuvarı: haric
 
 Bu laboratuvar üzerinde stajım sırasında çalıştım; depoda öğrendiklerimi paylaşıyorum. Konuların çoğu benim için yeniydi, bu yüzden notlarda neyi yanlış yaptığım ve nasıl fark ettiğim de var.
 
-- **Bilerek anonim.** Şirketin, ürünün, müşterilerin ve şubelerin adı geçmez. Adresler, ağ adları ve hesaplar örnek değerlerle ya da yer tutucularla değiştirildi.
+- **Bilerek anonim.** Şirketin, ürünün, müşterilerin ve şubelerin adı geçmez. Genel IP adresleri, ağ adları ve hesaplar yer tutucularla değiştirildi. Komutlardaki özel IP adresleri lab'ın iç ağına aittir, internetten erişilemez.
 - **Resmî bir yayın değil.** Şirket adına konuşmaz, canlı sistemlerini anlatmaz.
 - **Her şey burada değil.** NAT kaydı toplayıcısı ve zaman damgası istemcisi [06](docs/06-ipfix-nat-logging.md) ve [07](docs/07-time-stamps.md) numaralı bölümlerde anlatılır, ama kodları yoktur: şirket için yapılan işle örtüşüyorlar.
 - **Yalnız yapılanlar.** Denenmeyen ya da nedeni not edilmemiş şeyler metinde açıkça belirtilir.
